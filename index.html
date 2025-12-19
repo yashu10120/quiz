@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0077b5, #00aaff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #fff;
+    }
+    .quiz-container {
+      background: rgba(0,0,0,0.7);
+      padding: 30px;
+      border-radius: 10px;
+      width: 400px;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1 {
+      color: #00ff99;
+    }
+    .question {
+      margin: 20px 0;
+      font-size: 1.2em;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .options button {
+      padding: 10px;
+      background: #00aaff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .options button:hover {
+      background: #0077b5;
+      transform: scale(1.05);
+    }
+    .options button.selected {
+      background: #00ff99;
+      color: #000;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 1.2em;
+      color: #ffeb3b;
+    }
+    .progress {
+      background: #444;
+      border-radius: 10px;
+      height: 10px;
+      margin: 20px 0;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #00ff99;
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .controls button {
+      padding: 10px 15px;
+      background: #00aaff;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      cursor: pointer;
+    }
+    .controls button:hover {
+      background: #0077b5;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz App</h1>
+    <div class="progress">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="question" id="question">Loading question...</div>
+    <div class="options" id="options"></div>
+    <div class="controls">
+      <button onclick="nextQuestion()">Next</button>
+      <button id="restart" style="display:none;" onclick="restartQuiz()">Restart</button>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      { question: "What does HTML stand for?", options: ["Hyper Text Markup Language", "Home Tool Markup Language", "Hyperlinks and Text Markup Language"], answer: "Hyper Text Markup Language" },
+      { question: "Which language is used for styling web pages?", options: ["HTML", "CSS", "Python"], answer: "CSS" },
+      { question: "Which is not a programming language?", options: ["Java", "C++", "HTML"], answer: "HTML" },
+      { question: "Which tag is used for inserting an image in HTML?", options: ["<img>", "<image>", "<src>"], answer: "<img>" },
+      { question: "Which company developed JavaScript?", options: ["Netscape", "Microsoft", "Google"], answer: "Netscape" },
+      { question: "Which symbol is used for comments in CSS?", options: ["// comment", "/* comment */", "# comment"], answer: "/* comment */" },
+      { question: "Which HTML attribute is used to define inline styles?", options: ["class", "style", "font"], answer: "style" },
+      { question: "Which property is used to change text color in CSS?", options: ["font-color", "color", "text-color"], answer: "color" },
+      { question: "Which JavaScript method is used to write into the browser console?", options: ["console.log()", "print()", "log.console()"], answer: "console.log()" },
+      { question: "Which HTML element is used to define a hyperlink?", options: ["<a>", "<link>", "<href>"], answer: "<a>" }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      document.getElementById("question").textContent = q.question;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => {
+          document.querySelectorAll(".options button").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          checkAnswer(opt);
+        };
+        optionsDiv.appendChild(btn);
+      });
+      updateProgress();
+    }
+
+    function checkAnswer(selected) {
+      const q = quizData[currentQuestion];
+      if (selected === q.answer) {
+        score++;
+        document.getElementById("result").textContent = "✅ Correct!";
+      } else {
+        document.getElementById("result").textContent = "❌ Wrong!";
+      }
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      document.getElementById("result").textContent = "";
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        document.getElementById("question").textContent = "Quiz Finished!";
+        document.getElementById("options").innerHTML = "";
+        document.getElementById("result").textContent = `🎉 You scored ${score}/${quizData.length}!`;
+        document.getElementById("restart").style.display = "inline-block";
+      }
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      document.getElementById("restart").style.display = "none";
+      document.getElementById("result").textContent = "";
+      loadQuestion();
+    }
+
+    function updateProgress() {
+      const percent = ((currentQuestion+1) / quizData.length) * 100;
+      document.getElementById("progress-bar").style.width = percent + "%";
+    }
+
+    // Load first question
+    loadQuestion();
+  </script>
+</body>
+</html>
